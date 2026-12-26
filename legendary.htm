@@ -1,0 +1,1113 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08111f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+
+<title>LEGEND'S ARENA</title>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#08111f;
+ color:#fff;
+ font-family:Arial,sans-serif;
+}
+button,input,textarea{font:inherit}
+button{
+ border:0;
+ border-radius:8px;
+ padding:12px;
+ background:#00d58b;
+ color:#06150f;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,textarea{
+ width:100%;
+ padding:12px;
+ border:1px solid #314762;
+ border-radius:8px;
+ background:#0d1b2d;
+ color:white;
+ margin:7px 0;
+}
+textarea{resize:vertical;min-height:65px}
+header{
+ background:#101e31;
+ border-bottom:2px solid #00d58b;
+ padding:17px;
+ text-align:center;
+}
+header h1{color:#00e69a;margin:0}
+header p{color:#aabbd0;margin:6px 0 0}
+.container{max-width:1000px;width:95%;margin:18px auto}
+.card{
+ background:#13243a;
+ border:1px solid #263c58;
+ padding:17px;
+ border-radius:12px;
+ margin-bottom:15px;
+}
+h2,h3{color:#00e69a}
+.muted{color:#aabbd0;font-size:13px}
+.hidden{display:none!important}
+.tabs{
+ display:flex;
+ gap:7px;
+ overflow-x:auto;
+ margin-bottom:13px;
+ padding-bottom:5px;
+}
+.tabs button{white-space:nowrap;flex:1;min-width:90px}
+.secondary{background:#29415f;color:white}
+.danger{background:#bd4052;color:white}
+.status{
+ background:#203653;
+ padding:11px;
+ border-radius:8px;
+ color:#ffe08a;
+ margin:10px 0;
+ overflow-wrap:anywhere;
+}
+.stat-grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(110px,1fr));
+ gap:9px;
+}
+.stat{
+ background:#203653;
+ padding:15px;
+ text-align:center;
+ border-radius:9px;
+}
+.stat strong{
+ display:block;
+ color:#00e69a;
+ font-size:25px;
+ margin-bottom:5px;
+}
+.item{
+ background:#203653;
+ border-radius:9px;
+ padding:12px;
+ margin:9px 0;
+ overflow-wrap:anywhere;
+}
+.avatar{
+ width:43px;
+ height:43px;
+ border-radius:50%;
+ object-fit:cover;
+ background:#00b77a;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ color:#06150f;
+ font-weight:bold;
+ flex-shrink:0;
+}
+.avatar.large{width:95px;height:95px;font-size:30px}
+.member-row{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ background:#203653;
+ padding:10px;
+ border-radius:9px;
+ margin:8px 0;
+}
+.member-info{min-width:0}
+.member-info strong{display:block;overflow-wrap:anywhere}
+.chat-card{padding:0;overflow:hidden}
+.chat-heading{
+ background:#1b304b;
+ padding:14px;
+ display:flex;
+ align-items:center;
+ gap:10px;
+}
+.chat-heading h3{margin:0}
+#chatBox{
+ height:52vh;
+ min-height:300px;
+ max-height:600px;
+ overflow-y:auto;
+ padding:14px;
+ background:#0b1727;
+ display:flex;
+ flex-direction:column;
+ gap:12px;
+}
+.message-row{
+ display:flex;
+ align-items:flex-end;
+ gap:7px;
+ max-width:88%;
+}
+.message-row.mine{
+ align-self:flex-end;
+ flex-direction:row-reverse;
+}
+.message-row.theirs{align-self:flex-start}
+.message-row .avatar{width:31px;height:31px;font-size:12px}
+.bubble{
+ padding:10px 12px;
+ border-radius:13px;
+ background:#203653;
+ min-width:75px;
+ overflow-wrap:anywhere;
+}
+.mine .bubble{
+ background:#075d49;
+ border-bottom-right-radius:3px;
+}
+.theirs .bubble{border-bottom-left-radius:3px}
+.bubble-name{
+ color:#70e6ba;
+ font-size:12px;
+ font-weight:bold;
+ margin-bottom:5px;
+}
+.bubble-text{white-space:pre-wrap;line-height:1.4}
+.bubble-time{
+ text-align:right;
+ color:#b5c6d9;
+ font-size:10px;
+ margin-top:6px;
+}
+.chat-compose{
+ display:flex;
+ gap:8px;
+ padding:10px;
+ background:#13243a;
+}
+.chat-compose textarea{
+ margin:0;
+ min-height:45px;
+ max-height:110px;
+}
+.chat-compose button{width:75px;flex-shrink:0}
+.profile-area{text-align:center}
+.profile-area .avatar{margin:10px auto}
+footer{text-align:center;color:#8196ad;padding:20px}
+a{color:#00e69a}
+</style>
+</head>
+
+<body>
+
+<header>
+ <h1>LEGEND'S ARENA</h1>
+ <p>eFootball Gamers Community</p>
+</header>
+
+<div class="container">
+
+<!-- AUTH -->
+<section id="authSection" class="card">
+ <h2>Welcome to LEGEND'S ARENA</h2>
+ <p class="muted">Connect. Chat. Challenge. Play.</p>
+
+ <div id="authStatus" class="status hidden"></div>
+
+ <div class="tabs">
+  <button onclick="showAuthTab('loginPanel')">Login</button>
+  <button class="secondary" onclick="showAuthTab('registerPanel')">Register</button>
+  <button class="secondary" onclick="showAuthTab('forgotPanel')">Forgot password?</button>
+ </div>
+
+ <div id="loginPanel">
+  <h3>Member Login</h3>
+  <input id="loginEmail" type="email" placeholder="Email address">
+  <input id="loginPassword" type="password" placeholder="Password">
+  <button style="width:100%" onclick="login()">Login</button>
+  <p class="muted">Forgot your password? Use the Forgot password tab above.</p>
+ </div>
+
+ <div id="registerPanel" class="hidden">
+  <h3>Create Your Account</h3>
+  <input id="regUsername" maxlength="20" placeholder="Gaming username">
+  <input id="regEmail" type="email" placeholder="Email address">
+  <input id="regPassword" type="password" placeholder="Password (at least 6 characters)">
+  <button style="width:100%" onclick="register()">Create Account</button>
+ </div>
+
+ <div id="forgotPanel" class="hidden">
+  <h3>Reset Your Password</h3>
+  <p class="muted">Enter the email address linked to your account. We'll send you a password-reset link.</p>
+  <input id="forgotEmail" type="email" placeholder="Your registered email">
+  <button style="width:100%" onclick="resetPassword()">Send Reset Email</button>
+  <p class="muted">Check your inbox and spam folder for the email.</p>
+ </div>
+
+ <div id="adminSetup" class="hidden">
+  <hr>
+  <h3>Original Admin Account Setup</h3>
+  <p class="muted">Only use this while signed in to your original anonymous admin account.</p>
+  <input id="adminEmail" type="email" placeholder="Admin email">
+  <input id="adminPassword" type="password" placeholder="Admin password">
+  <button style="width:100%" onclick="upgradeAdmin()">Secure Admin Account</button>
+ </div>
+</section>
+
+<!-- MEMBER DASHBOARD -->
+<section id="memberDashboard" class="hidden">
+
+ <div class="card">
+  <div style="display:flex;align-items:center;gap:12px">
+   <img id="topAvatar" class="avatar" alt="Your profile picture">
+   <div style="flex:1">
+    <h2 style="margin:0">Hello, <span id="memberName">Gamer</span></h2>
+    <p class="muted">Welcome back to the arena.</p>
+   </div>
+   <button class="danger" onclick="logout()">Logout</button>
+  </div>
+ </div>
+
+ <div class="tabs">
+  <button onclick="showMemberTab('chatTab')">Chat</button>
+  <button onclick="showMemberTab('peopleTab')">Members</button>
+  <button onclick="showMemberTab('challengeTab')">Challenges</button>
+  <button onclick="showMemberTab('newsTab')">News</button>
+  <button onclick="showMemberTab('profileTab')">Profile</button>
+ </div>
+
+ <div id="chatTab" class="memberTab card chat-card">
+  <div class="chat-heading">
+   <div class="avatar">⚽</div>
+   <div>
+    <h3>Legends Group Chat</h3>
+    <div class="muted">Community conversation</div>
+   </div>
+  </div>
+  <div id="chatBox">
+   <p class="muted">Loading messages...</p>
+  </div>
+  <div class="chat-compose">
+   <textarea id="messageInput" maxlength="1000" placeholder="Type a message..."></textarea>
+   <button onclick="sendMessage()">Send</button>
+  </div>
+ </div>
+
+ <div id="peopleTab" class="memberTab card hidden">
+  <h2>Community Members</h2>
+  <div id="membersList">Loading members...</div>
+ </div>
+
+ <div id="challengeTab" class="memberTab card hidden">
+  <h2>Match Challenges</h2>
+  <select id="challengePlayer">
+   <option value="">Choose a player</option>
+  </select>
+  <input id="challengeDetails" maxlength="200" placeholder="Match details (optional)">
+  <button style="width:100%" onclick="sendChallenge()">Send Challenge</button>
+  <h3>Your Challenges</h3>
+  <div id="challengesList"></div>
+ </div>
+
+ <div id="newsTab" class="memberTab card hidden">
+  <h2>Community Announcements</h2>
+  <div id="announcementsList"></div>
+ </div>
+
+ <div id="profileTab" class="memberTab card hidden">
+  <h2>My Profile</h2>
+  <div class="profile-area">
+   <img id="profileAvatar" class="avatar large" alt="Profile picture">
+   <h3 id="profileUsername">Gamer</h3>
+   <p class="muted">Choose a gaming avatar or profile picture.</p>
+   <input id="profileFile" type="file" accept="image/*">
+   <button onclick="uploadProfilePicture()" style="width:100%">Save Profile Picture</button>
+  </div>
+ </div>
+
+</section>
+
+<!-- ADMIN DASHBOARD -->
+<section id="adminDashboard" class="hidden">
+
+ <div class="card">
+  <h2>Admin Control Panel</h2>
+  <p class="muted">LEGEND'S ARENA administration</p>
+  <button class="danger" onclick="logout()">Logout</button>
+ </div>
+
+ <div class="tabs">
+  <button onclick="showAdminTab('adminOverview')">Overview</button>
+  <button onclick="showAdminTab('adminPosts')">Announcements</button>
+  <button onclick="showAdminTab('adminMembers')">Members</button>
+  <button onclick="showAdminTab('adminMessages')">Messages</button>
+ </div>
+
+ <div id="adminOverview" class="adminTab card">
+  <h2>Dashboard Statistics</h2>
+  <div class="stat-grid">
+   <div class="stat"><strong id="adminMemberCount">0</strong>Members</div>
+   <div class="stat"><strong id="adminMessageCount">0</strong>Messages</div>
+   <div class="stat"><strong id="adminChallengeCount">0</strong>Challenges</div>
+  </div>
+ </div>
+
+ <div id="adminPosts" class="adminTab card hidden">
+  <h2>Publish Announcement</h2>
+  <textarea id="announcementInput" maxlength="1000" placeholder="Write an announcement..."></textarea>
+  <button style="width:100%" onclick="postAnnouncement()">Publish</button>
+  <h3>Published Announcements</h3>
+  <div id="adminAnnouncements"></div>
+ </div>
+
+ <div id="adminMembers" class="adminTab card hidden">
+  <h2>Registered Members</h2>
+  <div id="adminMembersList"></div>
+ </div>
+
+ <div id="adminMessages" class="adminTab card hidden">
+  <h2>Recent Group Messages</h2>
+  <div id="adminMessagesList"></div>
+ </div>
+
+</section>
+
+<div id="appStatus" class="status hidden"></div>
+</div>
+
+<footer>LEGEND'S ARENA | eFootball Community</footer>
+
+<script>
+// FIREBASE
+const firebaseConfig = {
+ apiKey: "AIzaSyBqDMRGV_ISxtMXosSUBuIaEn289evqik4",
+ authDomain: "legend-s-arena-efl.firebaseapp.com",
+ databaseURL: "https://legend-s-arena-efl-default-rtdb.firebaseio.com",
+ projectId: "legend-s-arena-efl",
+ storageBucket: "legend-s-arena-efl.firebasestorage.app",
+ messagingSenderId: "44393671128",
+ appId: "1:44393671128:web:cbdbb119acb45c84ec2aad",
+ measurementId: "G-YY8XH32WR1"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.database();
+
+const ADMIN_UID = "Tf9Xr5EZ5US0SPhrIns9LuO3ie02";
+
+let currentUser = null;
+let currentUsername = "";
+let registrationInProgress = false;
+let usersCache = {};
+let messagesCache = {};
+let challengesCache = {};
+let listenersStarted = false;
+
+// HELPERS
+function el(id){return document.getElementById(id)}
+function clean(value){return String(value || "").trim()}
+
+function notice(message,target="appStatus"){
+ el(target).textContent = message;
+ el(target).classList.remove("hidden");
+}
+
+function hideNotice(target="appStatus"){
+ el(target).classList.add("hidden");
+}
+
+function make(tag,className,text){
+ const node=document.createElement(tag);
+ if(className)node.className=className;
+ if(text!==undefined)node.textContent=text;
+ return node;
+}
+
+function formatTime(time){
+ if(!time)return "";
+ return new Date(time).toLocaleTimeString([],{
+  hour:"2-digit",minute:"2-digit"
+ });
+}
+
+function formatDate(time){
+ if(!time)return "Just now";
+ return new Date(time).toLocaleString();
+}
+
+function validUsername(name){
+ return /^[a-zA-Z0-9_]{3,20}$/.test(name);
+}
+
+function avatarSource(user){
+ return user && user.avatar ? user.avatar : "";
+}
+
+function createAvatar(user,sizeClass=""){
+ const img=make("img","avatar "+sizeClass);
+ img.alt=(user && user.username ? user.username : "Gamer")+" profile picture";
+
+ if(avatarSource(user)){
+  img.src=avatarSource(user);
+ }else{
+  img.src="data:image/svg+xml;charset=UTF-8,"+
+   encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">'+
+    '<rect width="100%" height="100%" fill="#00b77a"/>'+
+    '<text x="50%" y="55%" font-size="42" text-anchor="middle" fill="#08111f">⚽</text>'+
+    '</svg>'
+   );
+ }
+ return img;
+}
+
+function hideAll(){
+ el("authSection").classList.add("hidden");
+ el("memberDashboard").classList.add("hidden");
+ el("adminDashboard").classList.add("hidden");
+}
+
+function showAuth(){
+ hideAll();
+ el("authSection").classList.remove("hidden");
+}
+
+function showAuthTab(tab){
+ ["loginPanel","registerPanel","forgotPanel"].forEach(id=>{
+  el(id).classList.add("hidden");
+ });
+ el(tab).classList.remove("hidden");
+ hideNotice("authStatus");
+}
+
+// REGISTRATION
+async function register(){
+ if(registrationInProgress)return;
+
+ const username=clean(el("regUsername").value);
+ const email=clean(el("regEmail").value);
+ const password=el("regPassword").value;
+
+ if(!validUsername(username)){
+  notice("Username must be 3-20 characters. Use letters, numbers or underscores.","authStatus");
+  return;
+ }
+
+ if(!email || password.length<6){
+  notice("Enter a valid email and a password of at least 6 characters.","authStatus");
+  return;
+ }
+
+ registrationInProgress=true;
+ let newUser=null;
+ let usernameClaimed=false;
+
+ try{
+  notice("Creating your account...","authStatus");
+
+  const result=await auth.createUserWithEmailAndPassword(email,password);
+  newUser=result.user;
+
+  const key=username.toLowerCase();
+  const claim=await db.ref("usernames/"+key).transaction(old=>{
+   if(old===null){
+    return {uid:newUser.uid,username:username};
+   }
+   return;
+  });
+
+  if(!claim.committed){
+   throw new Error("That username is already taken.");
+  }
+
+  usernameClaimed=true;
+
+  await db.ref("users/"+newUser.uid).set({
+   uid:newUser.uid,
+   username:username,
+   avatar:"",
+   createdAt:firebase.database.ServerValue.TIMESTAMP
+  });
+
+  currentUser=newUser;
+  currentUsername=username;
+  hideAll();
+  showMember();
+  notice("Welcome to LEGEND'S ARENA!");
+
+ }catch(error){
+  if(usernameClaimed && newUser){
+   try{
+    await db.ref("usernames/"+username.toLowerCase()).remove();
+   }catch(e){}
+  }
+
+  if(newUser){
+   try{await newUser.delete()}catch(e){}
+  }
+
+  notice(error.message,"authStatus");
+
+ }finally{
+  registrationInProgress=false;
+ }
+}
+
+// LOGIN
+async function login(){
+ const email=clean(el("loginEmail").value);
+ const password=el("loginPassword").value;
+
+ if(!email || !password){
+  notice("Enter your email and password.","authStatus");
+  return;
+ }
+
+ try{
+  notice("Signing in...","authStatus");
+  await auth.signInWithEmailAndPassword(email,password);
+ }catch(error){
+  notice(error.message,"authStatus");
+ }
+}
+
+// FORGOT PASSWORD
+async function resetPassword(){
+ const email=clean(el("forgotEmail").value);
+
+ if(!email){
+  notice("Enter your registered email address.","authStatus");
+  return;
+ }
+
+ try{
+  await auth.sendPasswordResetEmail(email);
+  notice("If an account exists for that email, a password-reset email will be sent. Check your inbox and spam folder.","authStatus");
+ }catch(error){
+  notice(error.message,"authStatus");
+ }
+}
+
+// ORIGINAL ADMIN SETUP
+async function upgradeAdmin(){
+ const user=auth.currentUser;
+
+ if(!user || user.uid!==ADMIN_UID || !user.isAnonymous){
+  notice("The original admin session is not active.","authStatus");
+  return;
+ }
+
+ const email=clean(el("adminEmail").value);
+ const password=el("adminPassword").value;
+
+ if(!email || password.length<6){
+  notice("Enter a valid email and password of at least 6 characters.","authStatus");
+  return;
+ }
+
+ try{
+  const credential=firebase.auth.EmailAuthProvider.credential(email,password);
+  await user.linkWithCredential(credential);
+  await db.ref("users/"+user.uid).update({
+   uid:user.uid,
+   username:"Admin",
+   avatar:""
+  });
+  notice("Admin account secured successfully.","authStatus");
+ }catch(error){
+  notice(error.message,"authStatus");
+ }
+}
+
+// AUTH LISTENER
+auth.onAuthStateChanged(async user=>{
+ if(registrationInProgress)return;
+
+ currentUser=user;
+
+ if(!user){
+  currentUsername="";
+  showAuth();
+  showAuthTab("loginPanel");
+  return;
+ }
+
+ if(user.uid===ADMIN_UID && user.isAnonymous){
+  showAuth();
+  el("adminSetup").classList.remove("hidden");
+  showStatusForAdminSetup();
+  return;
+ }
+
+ try{
+  const ref=db.ref("users/"+user.uid);
+  const snapshot=await ref.once("value");
+  let profile=snapshot.val();
+
+  if(!profile && user.uid===ADMIN_UID){
+   profile={uid:user.uid,username:"Admin",avatar:""};
+   await ref.set(profile);
+  }
+
+  if(!profile || !profile.username){
+   notice("Your profile could not be loaded. Please contact the admin.");
+   await auth.signOut();
+   return;
+  }
+
+  currentUsername=profile.username;
+  hideAll();
+
+  if(user.uid===ADMIN_UID)showAdmin();
+  else showMember();
+
+ }catch(error){
+  notice("Could not load your profile: "+error.message);
+ }
+});
+
+function showStatusForAdminSetup(){
+ notice("Complete the original admin account setup.","authStatus");
+}
+
+// MEMBER DASHBOARD
+function showMember(){
+ hideAll();
+ el("memberDashboard").classList.remove("hidden");
+ el("memberName").textContent=currentUsername;
+ el("profileUsername").textContent=currentUsername;
+ showMemberTab("chatTab");
+ startListeners();
+ updateOwnProfile();
+}
+
+function showMemberTab(tab){
+ document.querySelectorAll(".memberTab").forEach(item=>item.classList.add("hidden"));
+ el(tab).classList.remove("hidden");
+ if(tab==="chatTab"){
+  setTimeout(()=>{el("chatBox").scrollTop=el("chatBox").scrollHeight},100);
+ }
+}
+
+// ADMIN DASHBOARD
+function showAdmin(){
+ hideAll();
+ el("adminDashboard").classList.remove("hidden");
+ showAdminTab("adminOverview");
+ startListeners();
+}
+
+function showAdminTab(tab){
+ document.querySelectorAll(".adminTab").forEach(item=>item.classList.add("hidden"));
+ el(tab).classList.remove("hidden");
+}
+
+// REALTIME LISTENERS
+function startListeners(){
+ if(listenersStarted)return;
+ listenersStarted=true;
+
+ db.ref("users").on("value",snapshot=>{
+  usersCache=snapshot.val() || {};
+  renderMembers();
+  renderMessages();
+  renderChallenges();
+  updateOwnProfile();
+ });
+
+ db.ref("messages").limitToLast(150).on("value",snapshot=>{
+  messagesCache=snapshot.val() || {};
+  renderMessages();
+ });
+
+ db.ref("announcements").limitToLast(30).on("value",snapshot=>{
+  renderAnnouncements(snapshot.val() || {});
+ });
+
+ db.ref("challenges").on("value",snapshot=>{
+  challengesCache=snapshot.val() || {};
+  renderChallenges();
+ });
+}
+
+// PROFILE
+function updateOwnProfile(){
+ if(!currentUser)return;
+
+ const profile=usersCache[currentUser.uid] || {
+  username:currentUsername,
+  avatar:""
+ };
+
+ el("topAvatar").src=profile.avatar || createAvatarData();
+ el("profileAvatar").src=profile.avatar || createAvatarData();
+ el("profileUsername").textContent=profile.username || currentUsername;
+}
+
+function createAvatarData(){
+ return "data:image/svg+xml;charset=UTF-8,"+
+ encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="#00b77a"/><text x="50%" y="55%" font-size="42" text-anchor="middle" fill="#08111f">⚽</text></svg>');
+}
+
+async function uploadProfilePicture(){
+ if(!currentUser)return;
+
+ const file=el("profileFile").files[0];
+
+ if(!file){
+  notice("Choose a picture first.");
+  return;
+ }
+
+ if(!file.type.startsWith("image/")){
+  notice("Please select an image file.");
+  return;
+ }
+
+ if(file.size>5*1024*1024){
+  notice("Choose an image smaller than 5 MB.");
+  return;
+ }
+
+ try{
+  notice("Preparing your profile picture...");
+
+  const image=new Image();
+  const localURL=URL.createObjectURL(file);
+
+  image.onload=async()=>{
+   try{
+    const canvas=document.createElement("canvas");
+    const max=160;
+    const ratio=Math.min(max/image.width,max/image.height,1);
+    canvas.width=Math.round(image.width*ratio);
+    canvas.height=Math.round(image.height*ratio);
+
+    const ctx=canvas.getContext("2d");
+    ctx.drawImage(image,0,0,canvas.width,canvas.height);
+
+    const data=canvas.toDataURL("image/jpeg",0.65);
+
+    if(data.length>120000){
+     throw new Error("Image is too large after compression. Choose another picture.");
+    }
+
+    await db.ref("users/"+currentUser.uid+"/avatar").set(data);
+
+    el("profileFile").value="";
+    notice("Profile picture updated successfully!");
+   }catch(error){
+    notice(error.message);
+   }finally{
+    URL.revokeObjectURL(localURL);
+   }
+  };
+
+  image.onerror=()=>{
+   URL.revokeObjectURL(localURL);
+   notice("Could not read this image.");
+  };
+
+  image.src=localURL;
+
+ }catch(error){
+  notice(error.message);
+ }
+}
+
+// MEMBERS
+function renderMembers(){
+ const list=el("membersList");
+ const adminList=el("adminMembersList");
+ const select=el("challengePlayer");
+
+ list.replaceChildren();
+ adminList.replaceChildren();
+ select.replaceChildren();
+ select.add(new Option("Choose a player",""));
+
+ Object.values(usersCache).forEach(user=>{
+  const row=make("div","member-row");
+  row.append(createAvatar(user));
+
+  const info=make("div","member-info");
+  info.append(make("strong","",user.username || "Gamer"));
+  info.append(make("span","muted","LEGEND'S ARENA member"));
+  row.append(info);
+  list.append(row);
+
+  const option=new Option(user.username || "Gamer",user.uid);
+  if(currentUser && user.uid===currentUser.uid)option.disabled=true;
+  select.add(option);
+
+  const adminRow=make("div","member-row");
+  adminRow.append(createAvatar(user));
+  adminRow.append(make("strong","",user.username || "Gamer"));
+  adminList.append(adminRow);
+ });
+
+ el("adminMemberCount").textContent=Object.keys(usersCache).length;
+}
+
+// CHAT
+async function sendMessage(){
+ if(!currentUser)return;
+
+ const text=clean(el("messageInput").value);
+
+ if(!text){
+  notice("Write a message first.");
+  return;
+ }
+
+ if(text.length>1000){
+  notice("Your message is too long.");
+  return;
+ }
+
+ try{
+  await db.ref("messages").push({
+   uid:currentUser.uid,
+   username:currentUsername,
+   text:text,
+   createdAt:firebase.database.ServerValue.TIMESTAMP
+  });
+
+  el("messageInput").value="";
+  hideNotice();
+
+ }catch(error){
+  notice("Message could not be sent: "+error.message);
+ }
+}
+
+function renderMessages(){
+ const chat=el("chatBox");
+ const admin=el("adminMessagesList");
+ if(!chat || !admin)return;
+
+ const entries=Object.entries(messagesCache)
+  .sort((a,b)=>(a[1].createdAt || 0)-(b[1].createdAt || 0));
+
+ chat.replaceChildren();
+ admin.replaceChildren();
+
+ el("adminMessageCount").textContent=entries.length;
+
+ if(entries.length===0){
+  chat.append(make("p","muted","No messages yet. Start the conversation!"));
+  return;
+ }
+
+ entries.forEach(([id,msg])=>{
+  const profile=usersCache[msg.uid] || {
+   username:msg.username || "Gamer",
+   avatar:""
+  };
+
+  const mine=currentUser && msg.uid===currentUser.uid;
+
+  const row=make("div","message-row "+(mine?"mine":"theirs"));
+  row.append(createAvatar(profile));
+
+  const bubble=make("div","bubble");
+
+  if(!mine){
+   bubble.append(make("div","bubble-name",profile.username || msg.username || "Gamer"));
+  }
+
+  bubble.append(make("div","bubble-text",msg.text || ""));
+  bubble.append(make("div","bubble-time",formatTime(msg.createdAt)));
+
+  row.append(bubble);
+  chat.append(row);
+
+  const adminItem=make("div","item");
+  adminItem.append(
+   make("strong","",profile.username || msg.username || "Gamer"),
+   make("p","",msg.text || ""),
+   make("small","muted",formatDate(msg.createdAt))
+  );
+  admin.append(adminItem);
+ });
+
+ chat.scrollTop=chat.scrollHeight;
+}
+
+el("messageInput").addEventListener("keydown",event=>{
+ if(event.key==="Enter" && !event.shiftKey){
+  event.preventDefault();
+  sendMessage();
+ }
+});
+
+// ANNOUNCEMENTS
+async function postAnnouncement(){
+ if(!currentUser || currentUser.uid!==ADMIN_UID){
+  notice("Only the admin can publish announcements.");
+  return;
+ }
+
+ const text=clean(el("announcementInput").value);
+ if(!text){
+  notice("Write an announcement first.");
+  return;
+ }
+
+ try{
+  await db.ref("announcements").push({
+   text:text,
+   adminUid:currentUser.uid,
+   createdAt:firebase.database.ServerValue.TIMESTAMP
+  });
+  el("announcementInput").value="";
+  notice("Announcement published.");
+ }catch(error){
+  notice(error.message);
+ }
+}
+
+function renderAnnouncements(data){
+ const entries=Object.entries(data)
+  .sort((a,b)=>(b[1].createdAt || 0)-(a[1].createdAt || 0));
+
+ ["announcementsList","adminAnnouncements"].forEach(id=>{
+  const target=el(id);
+  target.replaceChildren();
+
+  if(entries.length===0){
+   target.append(make("p","muted","No announcements yet."));
+   return;
+  }
+
+  entries.forEach(([key,item])=>{
+   const box=make("div","item");
+   box.append(
+    make("p","",item.text || ""),
+    make("small","muted",formatDate(item.createdAt))
+   );
+   target.append(box);
+  });
+ });
+}
+
+// CHALLENGES
+async function sendChallenge(){
+ if(!currentUser)return;
+
+ const toUid=el("challengePlayer").value;
+ const details=clean(el("challengeDetails").value);
+
+ if(!toUid){
+  notice("Choose a player first.");
+  return;
+ }
+
+ if(toUid===currentUser.uid){
+  notice("You cannot challenge yourself.");
+  return;
+ }
+
+ try{
+  await db.ref("challenges").push({
+   fromUid:currentUser.uid,
+   fromUsername:currentUsername,
+   toUid:toUid,
+   details:details,
+   status:"Pending",
+   createdAt:firebase.database.ServerValue.TIMESTAMP
+  });
+
+  el("challengeDetails").value="";
+  notice("Challenge sent!");
+ }catch(error){
+  notice(error.message);
+ }
+}
+
+async function respondChallenge(id,challenge,status){
+ if(!currentUser || challenge.toUid!==currentUser.uid)return;
+
+ try{
+  await db.ref("challenges/"+id).update({status:status});
+ }catch(error){
+  notice(error.message);
+ }
+}
+
+function renderChallenges(){
+ const list=el("challengesList");
+ if(!list)return;
+
+ list.replaceChildren();
+
+ const entries=Object.entries(challengesCache)
+  .filter(([id,c])=>currentUser &&
+   (c.fromUid===currentUser.uid || c.toUid===currentUser.uid))
+  .reverse();
+
+ el("adminChallengeCount").textContent=Object.keys(challengesCache).length;
+
+ if(entries.length===0){
+  list.append(make("p","muted","No challenges yet."));
+  return;
+ }
+
+ entries.forEach(([id,c])=>{
+  const incoming=c.toUid===currentUser.uid;
+  const other=incoming
+   ? (c.fromUsername || "Gamer")
+   : ((usersCache[c.toUid] || {}).username || "Player");
+
+  const box=make("div","item");
+  box.append(
+   make("strong","",incoming?"Challenge from "+other:"Challenge to "+other),
+   make("p","",c.details || "No extra details"),
+   make("small","muted","Status: "+(c.status || "Pending"))
+  );
+
+  if(incoming && c.status==="Pending"){
+   const accept=make("button","","Accept");
+   accept.onclick=()=>respondChallenge(id,c,"Accepted");
+
+   const decline=make("button danger","","Decline");
+   decline.onclick=()=>respondChallenge(id,c,"Declined");
+
+   box.append(accept,decline);
+  }
+
+  list.append(box);
+ });
+}
+
+// LOGOUT
+async function logout(){
+ try{
+  await auth.signOut();
+  currentUser=null;
+  currentUsername="";
+  showAuth();
+ }catch(error){
+  notice(error.message);
+ }
+}
+
+// PWA
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./service-worker.js")
+   .catch(error=>console.log("Service worker error:",error));
+ });
+}
+</script>
+</body>
+</html>
